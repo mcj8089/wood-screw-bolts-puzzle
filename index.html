@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Wood Screw: Bolts Puzzle - Unscrew &amp; Drop All Planks | Pipygames</title>
+
+<!-- Open Graph -->
+<meta property="og:title" content="Wood Screw: Bolts Puzzle - Unscrew &amp; Drop All Planks">
+<meta property="og:description" content="Tap screws to unscrew them and let every plank fall! 60 tricky levels of wooden bolt-puzzle fun. Can you beat the clock?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pipygames.com/game/wood-screw-bolts-puzzle">
+<meta property="og:image" content="https://pipygames.com/game/wood-screw-bolts-puzzle/assets/images/og-cover.jpg">
+<meta property="og:site_name" content="Pipygames">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wood Screw: Bolts Puzzle - Unscrew &amp; Drop All Planks">
+<meta name="twitter:description" content="Tap screws, drop planks, beat 60 levels of wooden puzzle fun!">
+<meta name="twitter:image" content="https://pipygames.com/game/wood-screw-bolts-puzzle/assets/images/og-cover.jpg">
+<link rel="icon" href="assets/images/favicon.png">
+
+<!-- 配置（全局脚本，集中可改） -->
+<script src="config/game.config.js"></script>
+<script src="config/levels.js"></script>
+<script src="config/locales.js"></script>
+<script src="config/domains.config.js"></script>
+<script src="config/ads.config.js"></script>
+
+<!-- 样式 -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 舞台：画布 + HUD + 全部界面（等比缩放居中） -->
+<div id="stage">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============ 游戏内 HUD ============ -->
+  <div id="hud" class="hidden">
+    <button id="btn-pause" class="round-btn pause-btn" title="Pause"><i class="pause-ico"></i></button>
+
+    <div class="hud-center">
+      <div id="hud-level" class="hud-level">Level 1</div>
+      <div class="prog-frame"><div id="hud-prog-fill" class="prog-fill"></div></div>
+      <div id="hud-timer" class="timer-pill">2:00</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="coins-pill"><i class="coin-ico"></i><b id="hud-coins">0</b></div>
+      <div class="hud-right-row">
+        <button id="btn-undo" class="round-btn undo-btn" title="Undo"><i class="undo-ico"></i><span id="undo-badge" class="badge">2</span></button>
+        <button id="btn-help" class="round-btn help-btn hidden" title="How to play">?</button>
+        <button id="btn-share-hud" class="round-btn share-round" title="Share"><i class="hud-share-glyph">⤴</i></button>
+      </div>
+    </div>
+
+    <!-- 新手引导 DOM 层 -->
+    <div id="tut-bubble" class="hidden">Tap to unscrew</div>
+    <div id="tut-banner" class="hidden">Let all the planks fall down</div>
+    <button id="tut-skip" class="tut-skip hidden" data-i18n="guideSkip">Skip</button>
+  </div>
+
+  <!-- ============ 开屏 ============ -->
+  <div id="splash" class="screen">
+    <div class="splash-inner">
+      <div class="splash-brand">pipygames<span>.com</span></div>
+      <canvas id="splash-canvas" width="560" height="320"></canvas>
+      <div class="splash-tagline" data-i18n="splash_tagline">Pipygames presents</div>
+      <div class="splash-hint" data-i18n="splash_hint">Screwing things up...</div>
+    </div>
+  </div>
+
+  <!-- ============ 主菜单 ============ -->
+  <div id="menu" class="screen hidden">
+    <div class="menu-inner">
+      <div class="menu-logo">
+        <span class="logo-wood">WOOD</span>
+        <span class="logo-wood l2">SCREW</span>
+        <span class="logo-sub">BOLTS PUZZLE</span>
+      </div>
+      <div class="menu-stats">
+        <span class="coins-pill big"><i class="coin-ico"></i><b id="menu-coins">0</b></span>
+        <span class="menu-level-pill" id="menu-level">Level 1</span>
+      </div>
+      <button id="btn-play" class="btn btn-primary btn-xl" data-i18n="play">PLAY</button>
+      <div class="menu-row">
+        <button id="btn-howto" class="btn btn-secondary" data-i18n="howto">HOW TO PLAY</button>
+        <button id="btn-share" class="btn btn-share" data-i18n="share">SHARE</button>
+      </div>
+      <div class="menu-row2">
+        <button id="btn-sound" class="btn btn-ghost btn-sm">Sound: ON</button>
+        <button id="menu-reset" class="btn btn-ghost btn-sm" data-i18n="resetSave">Reset progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 暂停 ============ -->
+  <div id="pause" class="modal hidden">
+    <div class="modal-panel wood-panel small">
+      <h2 class="panel-title" data-i18n="paused">PAUSED</h2>
+      <button id="btn-resume" class="btn btn-primary btn-lg" data-i18n="resumeGame">RESUME</button>
+      <button id="btn-restart" class="btn btn-secondary btn-lg" data-i18n="restart">RESTART</button>
+      <button id="pause-sound" class="btn btn-secondary btn-lg">Sound: ON</button>
+      <button id="btn-quit" class="btn btn-ghost btn-lg" data-i18n="quitToMenu">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ============ 过关 ============ -->
+  <div id="win" class="modal hidden">
+    <div class="modal-panel wood-panel">
+      <h2 class="panel-title win" data-i18n="levelCompleted">LEVEL COMPLETED</h2>
+      <div class="reward-line"><i class="coin-ico big"></i><b id="win-reward">+20 coins</b></div>
+      <button id="btn-win-next" class="btn btn-primary btn-lg" data-i18n="nextLevel">NEXT LEVEL</button>
+      <div class="btn-row">
+        <button id="btn-win-menu" class="btn btn-secondary" data-i18n="quitToMenu">MAIN MENU</button>
+        <button id="btn-win-share" class="btn btn-share" data-i18n="share">SHARE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 失败 ============ -->
+  <div id="fail" class="modal hidden">
+    <div class="modal-panel wood-panel">
+      <h2 class="panel-title fail" data-i18n="levelFailed">LEVEL FAILED</h2>
+      <div id="fail-reason" class="fail-reason">Out of time!</div>
+      <button id="btn-fail-continue" class="btn btn-primary btn-lg">CONTINUE +30s<span class="cost" id="fail-continue-cost">for 100 coins</span></button>
+      <button id="btn-fail-retry" class="btn btn-secondary btn-lg" data-i18n="retry">RETRY</button>
+      <button id="btn-fail-menu" class="btn btn-ghost btn-lg" data-i18n="quitToMenu">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ============ 玩法说明 ============ -->
+  <div id="howto" class="modal hidden">
+    <div class="modal-panel wood-panel small">
+      <h2 class="panel-title" data-i18n="howto">HOW TO PLAY</h2>
+      <div class="howto-body">
+        <div class="howto-row"><span class="howto-ico screw"></span><span data-i18n="howto1"></span></div>
+        <div class="howto-row"><span class="howto-ico plank"></span><span data-i18n="howto2"></span></div>
+        <div class="howto-row"><span class="howto-ico multi"></span><span data-i18n="howto3"></span></div>
+        <div class="howto-row"><span class="howto-ico rest"></span><span data-i18n="howto4"></span></div>
+        <div class="howto-row"><span class="howto-ico clock"></span><span data-i18n="howto5"></span></div>
+      </div>
+      <button id="howto-close" class="btn btn-primary btn-lg" data-i18n="back">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ 分享 ============ -->
+  <div id="share" class="modal hidden">
+    <div class="modal-panel wood-panel small">
+      <h2 class="panel-title" data-i18n="shareTitle">SHARE &amp; CHALLENGE</h2>
+      <div id="share-step1" class="share-step">
+        <label class="share-label" for="share-nick" data-i18n="shareNickname">Your nickname</label>
+        <input id="share-nick" class="share-input" maxlength="16" data-i18n-ph="shareNickname" placeholder="Your nickname">
+        <button id="share-go" class="btn btn-primary btn-lg" data-i18n="shareGo">SHARE</button>
+      </div>
+      <div id="share-step2" class="share-step hidden">
+        <div id="share-platforms" class="share-grid"></div>
+        <button id="share-copy" class="btn btn-secondary btn-sm">🔗 pipygames.com</button>
+        <div id="share-tip" class="share-tip"></div>
+      </div>
+      <button id="share-back" class="btn btn-ghost btn-sm" data-i18n="back">BACK</button>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 域名锁遮罩由 domain-guard 动态注入 -->
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
